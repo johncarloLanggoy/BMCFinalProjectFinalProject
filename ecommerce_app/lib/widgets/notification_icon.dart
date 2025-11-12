@@ -20,23 +20,50 @@ class NotificationIcon extends StatelessWidget {
           .where('userId', isEqualTo: user.uid)
           .where('isRead', isEqualTo: false)
           .snapshots(),
-
       builder: (context, snapshot) {
-        bool hasUnread = snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+        final hasUnread = snapshot.hasData && snapshot.data!.docs.isNotEmpty;
+        final unreadCount = snapshot.hasData ? snapshot.data!.docs.length : 0;
 
-        return Badge(
-          isLabelVisible: hasUnread,
-          child: IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            tooltip: 'Notifications',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const NotificationsScreen(),
+        return Stack(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.notifications_outlined),
+              tooltip: 'Notifications',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const NotificationsScreen(),
+                  ),
+                );
+              },
+            ),
+            if (hasUnread)
+              Positioned(
+                right: 8,
+                top: 8,
+                child: Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2962FF),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  constraints: const BoxConstraints(
+                    minWidth: 16,
+                    minHeight: 16,
+                  ),
+                  child: Text(
+                    unreadCount > 9 ? '9+' : unreadCount.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      height: 1,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-              );
-            },
-          ),
+              ),
+          ],
         );
       },
     );

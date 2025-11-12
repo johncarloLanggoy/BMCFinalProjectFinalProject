@@ -1,5 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:ecommerce_app/providers/theme_provider.dart'; // Add this import
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -65,7 +67,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // FIXED: Logout function with navigation fix
   Future<void> _signOut() async {
     final navigator = Navigator.of(context);
     await _auth.signOut();
@@ -74,6 +75,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
@@ -94,6 +97,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             const SizedBox(height: 24),
             const Divider(),
+            const SizedBox(height: 16),
+
+            // Dark Mode Toggle
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.dark_mode),
+                title: const Text('Dark Mode'),
+                trailing: Switch(
+                  value: themeProvider.isDarkMode,
+                  onChanged: (value) {
+                    themeProvider.toggleTheme();
+                  },
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
 
             // Change Password Form
